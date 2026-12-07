@@ -159,11 +159,13 @@ export const poema = {
 Dani de mi corazón,
 a tu lado no busco una huida,
 a tu lado encuentro la razón.
+
 A tu lado el mundo es perfecto,
 y si piensas que esto es un calvario,
 yo pienso todo lo contrario:
 solo quiero acompañarte en el trayecto
 y que así todo se sienta correcto.
+
 Seremos tú y yo contra el mundo,
 con este amor tan profundo.
 Es así que llega nuestro primer mes juntos,
