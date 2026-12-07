@@ -10,6 +10,7 @@
 const KEY_HASH = '752205be85f9b8bf1b41f65452756fa70a131594a7fd3306df6baa778b0efb29';
 const EVENTS = ['visita', 'carta', 'momento', 'razon', 'poema'];
 const MAX_FOTO = 50;
+const SHOW_TZ = 'America/Denver'; // times are stored in UTC and shown in Mountain Time
 
 $file = __DIR__ . '/_c.php';
 $guard = "<?php exit; ?>\n";
@@ -59,5 +60,20 @@ if (isset($_GET['reset'])) {
     save($file, $guard, []);
 }
 
+// "2026-12-07T18:27:24+00:00" -> "Dec 7, 2026, 11:27 AM MST"
+function pretty($iso) {
+    try {
+        $t = new DateTime($iso);
+        $t->setTimezone(new DateTimeZone(SHOW_TZ));
+        return $t->format('M j, Y, g:i A T');
+    } catch (Exception $e) {
+        return $iso;
+    }
+}
+
+$d = load($file, $guard);
+if (isset($d['primera_visita'])) $d['primera_visita'] = pretty($d['primera_visita']);
+foreach ($d['ultima_vez'] ?? [] as $k => $v) $d['ultima_vez'][$k] = pretty($v);
+
 header('Content-Type: application/json; charset=utf-8');
-echo json_encode(load($file, $guard) ?: new stdClass(), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+echo json_encode($d ?: new stdClass(), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
