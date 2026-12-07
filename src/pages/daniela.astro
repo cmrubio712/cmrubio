@@ -58,7 +58,7 @@ const favicon =
         <div class="unit"><b data-v="m">00</b><small>min</small></div>
         <div class="unit"><b data-v="s">00</b><small>seg</small></div>
       </div>
-      <p class="counter-sub" id="counterSub">juntos desde el 7 de noviembre de 2026</p>
+      <p class="counter-sub" id="counterSub">juntos desde el 7 de noviembre de 2026, 7:00 p. m.</p>
     </header>
 
     <!-- ───────── The (generic) letter ───────── -->
@@ -199,7 +199,10 @@ const favicon =
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
       /* ───────── Live counter ───────── */
-      const start = new Date(inicio.year, inicio.month, inicio.day);
+      // All calendar math runs on "Colombia wall-clock" time: shift the real
+      // timestamp by the UTC offset and read it with the getUTC* methods.
+      const OFFSET_MS = inicio.utcOffset * 3600 * 1000;
+      const start = new Date(Date.UTC(inicio.year, inicio.month, inicio.day, inicio.hour, inicio.minute));
       const pad = (n) => String(n).padStart(2, "0");
       const els = {};
       document.querySelectorAll("[data-v]").forEach((e) => (els[e.dataset.v] = e));
@@ -207,15 +210,16 @@ const favicon =
       document.querySelectorAll("[data-l]").forEach((e) => (labels[e.dataset.l] = e));
 
       function addMonths(d, n) {
-        const r = new Date(d.getFullYear(), d.getMonth() + n, 1);
-        const last = new Date(r.getFullYear(), r.getMonth() + 1, 0).getDate();
-        r.setDate(Math.min(d.getDate(), last));
-        return r;
+        const y = d.getUTCFullYear();
+        const m = d.getUTCMonth() + n;
+        const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+        return new Date(Date.UTC(y, m, Math.min(d.getUTCDate(), last), d.getUTCHours(), d.getUTCMinutes()));
       }
 
       function tick() {
-        const now = new Date();
-        let months = (now.getFullYear() - start.getFullYear()) * 12 + now.getMonth() - start.getMonth();
+        const now = new Date(Date.now() + OFFSET_MS);
+        const calendarMonths = (now.getUTCFullYear() - start.getUTCFullYear()) * 12 + now.getUTCMonth() - start.getUTCMonth();
+        let months = calendarMonths;
         if (addMonths(start, months) > now) months--;
         months = Math.max(0, months);
         const anchor = addMonths(start, months);
@@ -234,10 +238,11 @@ const favicon =
         labels.h.textContent = h === 1 ? "hora" : "horas";
 
         const sub = $("#counterSub");
-        const isMesiversario = now.getDate() === start.getDate() && months > 0;
+        // The whole day of the 7th (Colombia time) counts, even before 7 pm.
+        const isMesiversario = now.getUTCDate() === start.getUTCDate() && calendarMonths > 0;
         sub.textContent = isMesiversario
-          ? `¡Hoy cumplimos ${months} ${months === 1 ? "mes" : "meses"}! 🎉`
-          : "juntos desde el 7 de noviembre de 2026";
+          ? `¡Hoy cumplimos ${calendarMonths} ${calendarMonths === 1 ? "mes" : "meses"}! 🎉`
+          : "juntos desde el 7 de noviembre de 2026, 7:00 p. m.";
       }
       tick();
       setInterval(tick, 1000);

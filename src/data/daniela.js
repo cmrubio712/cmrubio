@@ -3,9 +3,10 @@
 // Note: this repo is public on GitHub, so anything written here (and any
 // photo in public/daniela/) can be seen there by anyone who looks.
 
-// When it all started. Month index is 0-based: 10 = November.
-// Interpreted in the viewer's local time zone.
-export const inicio = { year: 2026, month: 10, day: 7 };
+// When it all started: Nov 7, 2026, 7:00 pm Colombia time (UTC-5, no DST).
+// Month index is 0-based: 10 = November. The counter counts months and
+// days in Colombia time, whatever time zone the phone is in.
+export const inicio = { year: 2026, month: 10, day: 7, hour: 19, minute: 0, utcOffset: -5 };
 
 // The intentionally generic first letter. The finale makes fun of it.
 // Blank lines start a new paragraph.
