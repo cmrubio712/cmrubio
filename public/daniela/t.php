@@ -1,6 +1,6 @@
 <?php
 // Private counter for /daniela.
-//   POST t.php?e=<event>[&i=<photo number>]  -> adds one to that event
+//   POST t.php?e=<event>[&i=<photo number>][&v=<visit id>]  -> adds one to that event
 //   GET  t.php?k=<key>                         -> the counts, as JSON
 //   GET  t.php?k=<key>&reset=1                 -> clears the counts
 // Only a SHA-256 hash of the key is stored here; the key itself is not in the repo.
@@ -10,6 +10,7 @@
 const KEY_HASH = '752205be85f9b8bf1b41f65452756fa70a131594a7fd3306df6baa778b0efb29';
 const EVENTS = ['visita', 'carta', 'momento', 'razon', 'poema'];
 const MAX_FOTO = 50;
+const MAX_VISITAS = 500; // oldest visits are dropped past this
 const SHOW_TZ = 'America/Denver'; // times are stored in UTC and shown in Mountain Time
 
 $file = __DIR__ . '/_c.php';
@@ -45,6 +46,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $d['por_foto'][(string) $i] = ($d['por_foto'][(string) $i] ?? 0) + 1;
         ksort($d['por_foto'], SORT_NUMERIC);
     }
+
+    // Per-visit record, keyed by the random id the page makes on each load.
+    $v = (string) ($_GET['v'] ?? '');
+    if (preg_match('/^[a-z0-9]{6,16}$/', $v)) {
+        if (!isset($d['visitas'][$v])) {
+            $d['visitas'][$v] = ['hora' => $now, 'momentos' => 0, 'razones' => 0, 'abrio_carta' => false, 'abrio_poema' => false];
+            if (count($d['visitas']) > MAX_VISITAS) array_shift($d['visitas']);
+        }
+        $rec = &$d['visitas'][$v];
+        if ($e === 'momento') $rec['momentos']++;
+        if ($e === 'razon') $rec['razones']++;
+        if ($e === 'carta') $rec['abrio_carta'] = true;
+        if ($e === 'poema') $rec['abrio_poema'] = true;
+        unset($rec);
+    }
+
     save($file, $guard, $d);
     flock($lock, LOCK_UN);
     http_response_code(204);
@@ -74,6 +91,15 @@ function pretty($iso) {
 $d = load($file, $guard);
 if (isset($d['primera_visita'])) $d['primera_visita'] = pretty($d['primera_visita']);
 foreach ($d['ultima_vez'] ?? [] as $k => $v) $d['ultima_vez'][$k] = pretty($v);
+if (isset($d['visitas'])) {
+    // Show visits as a list, oldest first, with readable times.
+    $list = array_values($d['visitas']);
+    usort($list, fn($a, $b) => strcmp($a['hora'], $b['hora']));
+    foreach ($list as &$r) $r['hora'] = pretty($r['hora']);
+    unset($r);
+    unset($d['visitas']);
+    $d['visitas'] = $list;
+}
 
 header('Content-Type: application/json; charset=utf-8');
 echo json_encode($d ?: new stdClass(), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);

@@ -215,10 +215,12 @@ const favicon =
           }
           if (localStorage.getItem("dn-yo")) off = true;
         } catch {}
+        // A random id per page load, so the server can group events by visit.
+        const visit = Math.random().toString(36).slice(2, 12).padEnd(6, "0");
         return (e, i) => {
           if (off) return;
           try {
-            navigator.sendBeacon(`/daniela/t.php?e=${e}${i ? `&i=${i}` : ""}`);
+            navigator.sendBeacon(`/daniela/t.php?e=${e}${i ? `&i=${i}` : ""}&v=${visit}`);
           } catch {}
         };
       })();
