@@ -215,16 +215,31 @@ const favicon =
           }
           if (localStorage.getItem("dn-yo")) off = true;
         } catch {}
-        // A random id per page load, so the server can group events by visit.
-        const visit = Math.random().toString(36).slice(2, 12).padEnd(6, "0");
+        const rid = () => Math.random().toString(36).slice(2, 12).padEnd(6, "0");
+        // A random id per page load, so the server can group events by visit,
+        // and one kept on this device, so it can tell returning devices apart.
+        const visit = rid();
+        let device = "";
+        try {
+          device = localStorage.getItem("dn-dev") || "";
+          if (!device) localStorage.setItem("dn-dev", (device = rid()));
+        } catch {}
         return (e, i) => {
           if (off) return;
+          let url = `/daniela/t.php?e=${e}&v=${visit}`;
+          if (i) url += `&i=${i}`;
+          if (e === "visita" && device) url += `&d=${device}`;
           try {
-            navigator.sendBeacon(`/daniela/t.php?e=${e}${i ? `&i=${i}` : ""}&v=${visit}`);
+            navigator.sendBeacon(url);
           } catch {}
         };
       })();
       track("visita");
+      // Marks the visit's last activity when she leaves or switches apps.
+      addEventListener("pagehide", () => track("salida"));
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden") track("salida");
+      });
 
       /* ───────── Live counter ───────── */
       // All calendar math runs on "Colombia wall-clock" time: shift the real
@@ -354,6 +369,7 @@ const favicon =
         btn.hidden = false;
         requestAnimationFrame(() => btn.classList.add("in"));
         setupReveals();
+        watchFinale();
         stories.init();
       }
 
@@ -362,6 +378,17 @@ const favicon =
       });
 
       /* ───────── Scroll reveals ───────── */
+      function watchFinale() {
+        // Counts once per visit when the twist at the end comes into view.
+        const io = new IntersectionObserver(([e]) => {
+          if (e.isIntersecting) {
+            track("final");
+            io.disconnect();
+          }
+        }, { threshold: 0.5 });
+        io.observe($("#final h2"));
+      }
+
       function setupReveals() {
         const io = new IntersectionObserver(
           (entries) =>
@@ -518,7 +545,7 @@ const favicon =
           return;
         }
         const item = deck[drawn++];
-        track("razon");
+        track("razon", item.n);
         // Remove one visible note proportional to how many are left.
         const visibleNotes = notesBox.querySelectorAll(".jn:not(.out)");
         const target = Math.ceil(((deck.length - drawn) / deck.length) * Math.min(deck.length, 22));
