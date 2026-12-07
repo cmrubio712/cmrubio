@@ -34,10 +34,12 @@ export const fotos = [
   { src: "/daniela/fotos/03.jpg", texto: "Sandía y su bebida rosada, obviamente 🍉" },
   { src: "/daniela/fotos/04.jpg", texto: "¿Un cóctel de mango? Ya me estabas extrañando 🥭" },
   { src: "/daniela/fotos/05.jpg", texto: "Esa carita cuando algo está buenísimo 🥤" },
+  { src: "/daniela/fotos/10.jpg", texto: "Qué vista… (pero yo prefiero la de al lado) 😏" },
   { src: "/daniela/fotos/06.jpg", texto: "Pensando en algo… ¿en mí? 🤔" },
   { src: "/daniela/fotos/07.jpg", texto: "Primero la foto, después se come 📸🍣" },
   { src: "/daniela/fotos/08.jpg", pos: "center 72%", texto: "Bucara-MANGA: hasta la ciudad sabe quién manda 🥭" },
   { src: "/daniela/fotos/09.jpg", texto: "Flores para mi Sandía 💐" },
+  { src: "/daniela/fotos/11.jpg", texto: "Mi lugar favorito 🍉🥭" },
 ];
 
 // Reasons for the jar, in a shuffled order (the number on each note comes
