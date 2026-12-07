@@ -30,9 +30,9 @@ Carlos`;
 //          a CSS object-position such as "center 70%"
 export const fotos = [
   { src: "/daniela/fotos/01.jpg", texto: "Concentración total: modo comida activado 🌮" },
-  { src: "/daniela/fotos/02.jpg", texto: "Esa mirada de «no me tomes foto»… (te la tomé igual)" },
+  { src: "/daniela/fotos/02.jpg", texto: "Esa mirada que enamora" },
   { src: "/daniela/fotos/03.jpg", texto: "Sandía y su bebida rosada, obviamente 🍉" },
-  { src: "/daniela/fotos/04.jpg", texto: "¿Un cóctel de mango? Ya me estabas extrañando 🥭" },
+  { src: "/daniela/fotos/04.jpg", texto: "¿Un cóctel color mango? Ya me estabas extrañando 🥭" },
   { src: "/daniela/fotos/05.jpg", texto: "Esa carita cuando algo está buenísimo 🥤" },
   { src: "/daniela/fotos/10.jpg", texto: "Qué vista… (pero yo prefiero la de al lado) 😏" },
   { src: "/daniela/fotos/06.jpg", texto: "Pensando en algo… ¿en mí? 🤔" },
