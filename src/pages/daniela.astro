@@ -200,6 +200,30 @@ const favicon =
       const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
+      /* ───────── Private counter ───────── */
+      // Reports events to /daniela/t.php, on the live site only. Open the page
+      // once with ?yo on your own phone to stop counting your visits there
+      // (?yo=0 turns counting back on).
+      const track = (() => {
+        let off = !/(^|\.)cmrubio\.com$/.test(location.hostname);
+        try {
+          const q = new URLSearchParams(location.search);
+          if (q.has("yo")) {
+            if (q.get("yo") === "0") localStorage.removeItem("dn-yo");
+            else localStorage.setItem("dn-yo", "1");
+            history.replaceState(null, "", location.pathname);
+          }
+          if (localStorage.getItem("dn-yo")) off = true;
+        } catch {}
+        return (e, i) => {
+          if (off) return;
+          try {
+            navigator.sendBeacon(`/daniela/t.php?e=${e}${i ? `&i=${i}` : ""}`);
+          } catch {}
+        };
+      })();
+      track("visita");
+
       /* ───────── Live counter ───────── */
       // All calendar math runs on "Colombia wall-clock" time: shift the real
       // timestamp by the UTC offset and read it with the getUTC* methods.
@@ -314,6 +338,7 @@ const favicon =
 
       $("#env1 .envelope").addEventListener("click", async () => {
         if (!(await openEnvelope($("#env1")))) return;
+        track("carta");
         $(".intro-kicker").hidden = true;
         const letter = $("#letter1");
         letter.hidden = false;
@@ -362,10 +387,12 @@ const favicon =
         let visible = false;
         let finished = false;
         let started = false;
+        let seen = false; // has the current slide been counted yet?
 
         function show(i) {
           idx = Math.max(0, Math.min(slides.length - 1, i));
           elapsed = 0;
+          seen = false;
           finished = false;
           $("#replay").hidden = true;
           slides.forEach((s, k) => s.classList.toggle("active", k === idx));
@@ -375,6 +402,10 @@ const favicon =
         function frame(t) {
           const dt = last ? t - last : 0;
           last = t;
+          if (visible && !seen && !document.hidden) {
+            seen = true;
+            track("momento", idx + 1);
+          }
           if (visible && !paused && !finished && !document.hidden) {
             elapsed += dt;
             const p = Math.min(1, elapsed / DURATION);
@@ -485,6 +516,7 @@ const favicon =
           return;
         }
         const item = deck[drawn++];
+        track("razon");
         // Remove one visible note proportional to how many are left.
         const visibleNotes = notesBox.querySelectorAll(".jn:not(.out)");
         const target = Math.ceil(((deck.length - drawn) / deck.length) * Math.min(deck.length, 22));
@@ -571,6 +603,7 @@ const favicon =
       /* ───────── Finale ───────── */
       $("#env2 .envelope").addEventListener("click", async () => {
         if (!(await openEnvelope($("#env2")))) return;
+        track("poema");
         const poem = $("#poem");
         poem.hidden = false;
         requestAnimationFrame(() => poem.classList.add("in"));
