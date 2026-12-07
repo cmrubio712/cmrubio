@@ -99,7 +99,7 @@ const favicon =
             slides.map((s, i) => (
               <figure class={`slide${i === 0 ? " active" : ""}`}>
                 {s.src ? (
-                  <img src={s.src} alt={s.texto ?? ""} loading={i < 2 ? "eager" : "lazy"} decoding="async" draggable="false" />
+                  <img src={s.src} alt={s.texto ?? ""} style={s.pos ? `object-position: ${s.pos}` : undefined} loading={i < 2 ? "eager" : "lazy"} decoding="async" draggable="false" />
                 ) : (
                   <div class={`slide-ph ${i % 2 ? "ph-mango" : "ph-sandia"}`}>
                     <span>{s.emoji}</span>

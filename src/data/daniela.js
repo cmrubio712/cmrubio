@@ -25,8 +25,18 @@ Carlos`;
 //   src:   path under public/, e.g. "/daniela/fotos/01.jpg"
 //   fecha: short label shown above the caption (optional)
 //   texto: caption (optional)
+//   pos:   which part of the photo to keep when it is cropped (optional),
+//          a CSS object-position such as "center 70%"
 export const fotos = [
-  // { src: "/daniela/fotos/01.jpg", fecha: "7 nov", texto: "Donde empezó todo" },
+  { src: "/daniela/fotos/01.jpg", texto: "Concentración total: modo comida activado 🌮" },
+  { src: "/daniela/fotos/02.jpg", texto: "Esa mirada de «no me tomes foto»… (te la tomé igual)" },
+  { src: "/daniela/fotos/03.jpg", texto: "Sandía y su bebida rosada, obviamente 🍉" },
+  { src: "/daniela/fotos/04.jpg", texto: "¿Un cóctel de mango? Ya me estabas extrañando 🥭" },
+  { src: "/daniela/fotos/05.jpg", texto: "Esa carita cuando algo está buenísimo 🥤" },
+  { src: "/daniela/fotos/06.jpg", texto: "Pensando en algo… ¿en mí? 🤔" },
+  { src: "/daniela/fotos/07.jpg", texto: "Primero la foto, después se come 📸🍣" },
+  { src: "/daniela/fotos/08.jpg", pos: "center 72%", texto: "Bucara-MANGA: hasta la ciudad sabe quién manda 🥭" },
+  { src: "/daniela/fotos/09.jpg", texto: "Flores para mi Sandía 💐" },
 ];
 
 // Reasons for the jar. While this list is empty, placeholder notes are shown.
